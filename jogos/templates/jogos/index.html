@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Meus Jogos</title>
+    <style>
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            font-family: "Segoe UI", Arial, sans-serif;
+            color: #e8e8f0;
+            background: radial-gradient(circle at top, #2a1f4d 0%, #14121f 55%);
+        }
+
+        .container {
+            max-width: 860px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+
+        header { text-align: center; margin-bottom: 30px; }
+        header h1 {
+            margin: 0;
+            font-size: 2.6rem;
+            background: linear-gradient(90deg, #a78bfa, #22d3ee);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+        header p { color: #9a98b0; margin: 6px 0 0; }
+
+        .resumo {
+            display: flex;
+            gap: 14px;
+            justify-content: center;
+            margin-bottom: 28px;
+        }
+        .resumo div {
+            background: #1f1c30;
+            border: 1px solid #2f2b48;
+            border-radius: 12px;
+            padding: 12px 22px;
+            text-align: center;
+            min-width: 120px;
+        }
+        .resumo strong { display: block; font-size: 1.6rem; color: #fff; }
+        .resumo span { color: #9a98b0; font-size: 0.85rem; }
+
+        .cartao {
+            background: #1f1c30;
+            border: 1px solid #2f2b48;
+            border-radius: 16px;
+            padding: 22px;
+            margin-bottom: 28px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+        h2 { margin: 0 0 16px; font-size: 1.2rem; }
+
+        #formulario {
+            display: grid;
+            grid-template-columns: 2fr 1.4fr 1fr 0.8fr auto;
+            gap: 10px;
+        }
+        input {
+            width: 100%;
+            padding: 10px 12px;
+            border-radius: 10px;
+            border: 1px solid #3a3558;
+            background: #14121f;
+            color: #fff;
+            font-size: 0.95rem;
+        }
+        input:focus { outline: none; border-color: #a78bfa; }
+
+        button {
+            border: none;
+            border-radius: 10px;
+            padding: 10px 16px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.1s, filter 0.2s;
+        }
+        button:hover { filter: brightness(1.15); transform: translateY(-1px); }
+
+        .botao-principal {
+            background: linear-gradient(90deg, #8b5cf6, #06b6d4);
+            color: #fff;
+        }
+
+        #mensagem { min-height: 1.2em; margin: 12px 0 0; font-size: 0.95rem; }
+        #mensagem.erro { color: #f87171; }
+        #mensagem.sucesso { color: #4ade80; }
+
+        #lista {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 16px;
+        }
+        .jogo {
+            background: #1f1c30;
+            border: 1px solid #2f2b48;
+            border-radius: 14px;
+            padding: 18px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            transition: transform 0.15s, border-color 0.15s;
+        }
+        .jogo:hover { transform: translateY(-3px); border-color: #a78bfa; }
+        .jogo.zerado { border-left: 4px solid #4ade80; }
+
+        .jogo h3 { margin: 0; font-size: 1.1rem; color: #fff; }
+        .detalhes { color: #9a98b0; font-size: 0.9rem; }
+        .estrelas { color: #facc15; letter-spacing: 2px; }
+        .estrelas small { color: #9a98b0; letter-spacing: 0; margin-left: 6px; }
+
+        .selo {
+            align-self: flex-start;
+            font-size: 0.75rem;
+            font-weight: 700;
+            padding: 3px 10px;
+            border-radius: 999px;
+            background: #3a3558;
+            color: #c4c1dc;
+        }
+        .zerado .selo { background: rgba(74, 222, 128, 0.15); color: #4ade80; }
+
+        .acoes { display: flex; gap: 8px; margin-top: auto; padding-top: 6px; }
+        .botao-zerar { background: #2f2b48; color: #e8e8f0; flex: 1; }
+        .botao-excluir { background: rgba(248, 113, 113, 0.15); color: #f87171; }
+
+        .vazio { color: #9a98b0; text-align: center; padding: 20px; }
+
+        .botao-principal:disabled { opacity: 0.6; cursor: wait; transform: none; }
+
+        #aviso {
+            position: fixed;
+            right: 20px;
+            bottom: 20px;
+            max-width: 340px;
+            padding: 14px 18px;
+            border-radius: 12px;
+            font-weight: 600;
+            color: #fff;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+            opacity: 0;
+            transform: translateY(20px);
+            pointer-events: none;
+            transition: opacity 0.25s, transform 0.25s;
+        }
+        #aviso.visivel { opacity: 1; transform: translateY(0); }
+        #aviso.sucesso { background: #15803d; }
+        #aviso.erro { background: #b91c1c; }
+
+        .vazio.erro { color: #f87171; }
+
+        @media (max-width: 700px) {
+            #formulario { grid-template-columns: 1fr 1fr; }
+            #formulario input:first-child { grid-column: span 2; }
+            .resumo div { min-width: 0; flex: 1; padding: 10px; }
+            #aviso { left: 12px; right: 12px; bottom: auto; top: 12px; max-width: none; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🎮 Meus Jogos</h1>
+            <p>Minha coleção de jogos, alimentada pela API em /api/jogos/</p>
+        </header>
+
+        <div class="resumo">
+            <div><strong id="total">0</strong><span>jogos</span></div>
+            <div><strong id="total-zerados">0</strong><span>zerados</span></div>
+            <div><strong id="media">-</strong><span>nota média</span></div>
+        </div>
+
+        <section class="cartao">
+            <h2>➕ Cadastrar jogo</h2>
+            <form id="formulario" novalidate>
+                <input type="text" id="nome" placeholder="Nome do jogo">
+                <input type="text" id="plataforma" placeholder="Plataforma">
+                <input type="number" id="ano" placeholder="Ano">
+                <input type="number" id="nota" placeholder="Nota" min="0" max="10">
+                <button type="submit" class="botao-principal">Cadastrar</button>
+            </form>
+            <p id="mensagem"></p>
+        </section>
+
+        <h2>🕹️ Jogos</h2>
+        <ul id="lista"></ul>
+    </div>
+
+    <div id="aviso" role="status"></div>
+
+    <script>
+        const API = "/api/jogos/";
+        const lista = document.getElementById("lista");
+        const formulario = document.getElementById("formulario");
+        const mensagem = document.getElementById("mensagem");
+        const aviso = document.getElementById("aviso");
+        const botaoCadastrar = document.querySelector(".botao-principal");
+        const ERRO_CONEXAO = "Não foi possível falar com o servidor. Ele está rodando?";
+        let temporizadorAviso;
+
+        // mensagem embaixo do formulário de cadastro
+        function mostrarMensagem(texto, tipo) {
+            mensagem.textContent = texto;
+            mensagem.className = tipo;
+        }
+
+        // aviso flutuante no canto da tela (some sozinho)
+        function mostrarAviso(texto, tipo) {
+            aviso.textContent = texto;
+            aviso.className = tipo + " visivel";
+            clearTimeout(temporizadorAviso);
+            temporizadorAviso = setTimeout(() => {
+                aviso.className = tipo;
+            }, 3500);
+        }
+
+        // pega a mensagem de erro que a API mandou; se não vier JSON, usa uma genérica
+        async function lerErro(resposta) {
+            try {
+                const dados = await resposta.json();
+                return dados.erro || "Erro " + resposta.status + ".";
+            } catch {
+                return "Erro " + resposta.status + " no servidor.";
+            }
+        }
+
+        function estrelas(nota) {
+            // nota de 0 a 10 vira de 0 a 5 estrelas
+            const cheias = Math.round(nota / 2);
+            return "★".repeat(cheias) + "☆".repeat(5 - cheias);
+        }
+
+        function atualizarResumo(jogos) {
+            document.getElementById("total").textContent = jogos.length;
+            document.getElementById("total-zerados").textContent =
+                jogos.filter((jogo) => jogo.zerado).length;
+
+            if (jogos.length === 0) {
+                document.getElementById("media").textContent = "-";
+            } else {
+                let soma = 0;
+                for (const jogo of jogos) {
+                    soma += jogo.nota;
+                }
+                document.getElementById("media").textContent =
+                    (soma / jogos.length).toFixed(1);
+            }
+        }
+
+        function mostrarErroNaLista(texto) {
+            lista.innerHTML = "";
+            const item = document.createElement("li");
+            item.className = "vazio erro";
+            item.textContent = texto;
+            lista.appendChild(item);
+        }
+
+        async function carregarJogos() {
+            let dados;
+            try {
+                const resposta = await fetch(API);
+                if (!resposta.ok) {
+                    mostrarErroNaLista(await lerErro(resposta));
+                    return;
+                }
+                dados = await resposta.json();
+            } catch {
+                mostrarErroNaLista(ERRO_CONEXAO);
+                return;
+            }
+
+            atualizarResumo(dados.jogos);
+            lista.innerHTML = "";
+
+            if (dados.jogos.length === 0) {
+                const vazio = document.createElement("li");
+                vazio.className = "vazio";
+                vazio.textContent = "Nenhum jogo cadastrado ainda.";
+                lista.appendChild(vazio);
+            }
+
+            for (const jogo of dados.jogos) {
+                const item = document.createElement("li");
+                item.className = jogo.zerado ? "jogo zerado" : "jogo";
+
+                const selo = document.createElement("span");
+                selo.className = "selo";
+                selo.textContent = jogo.zerado ? "✔ Zerado" : "Jogando";
+
+                const titulo = document.createElement("h3");
+                titulo.textContent = jogo.nome;
+
+                const detalhes = document.createElement("div");
+                detalhes.className = "detalhes";
+                detalhes.textContent = jogo.plataforma + " • " + jogo.ano;
+
+                const nota = document.createElement("div");
+                nota.className = "estrelas";
+                nota.textContent = estrelas(jogo.nota);
+                const notaTexto = document.createElement("small");
+                notaTexto.textContent = jogo.nota + "/10";
+                nota.appendChild(notaTexto);
+
+                const botaoZerar = document.createElement("button");
+                botaoZerar.className = "botao-zerar";
+                botaoZerar.textContent = jogo.zerado ? "↺ Não zerei" : "🏆 Zerei";
+                botaoZerar.onclick = () => alterarZerado(jogo);
+
+                const botaoExcluir = document.createElement("button");
+                botaoExcluir.className = "botao-excluir";
+                botaoExcluir.textContent = "Excluir";
+                botaoExcluir.onclick = () => excluirJogo(jogo);
+
+                const acoes = document.createElement("div");
+                acoes.className = "acoes";
+                acoes.append(botaoZerar, botaoExcluir);
+
+                item.append(selo, titulo, detalhes, nota, acoes);
+                lista.appendChild(item);
+            }
+        }
+
+        formulario.addEventListener("submit", async (evento) => {
+            evento.preventDefault();
+
+            const novoJogo = {
+                nome: document.getElementById("nome").value,
+                plataforma: document.getElementById("plataforma").value,
+                ano: document.getElementById("ano").value,
+                nota: document.getElementById("nota").value || 0,
+            };
+
+            mostrarMensagem("", "");
+            botaoCadastrar.disabled = true;
+            try {
+                const resposta = await fetch(API, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(novoJogo),
+                });
+
+                if (resposta.status === 201) {
+                    const jogo = await resposta.json();
+                    mostrarMensagem("✔ " + jogo.nome + " cadastrado!", "sucesso");
+                    formulario.reset();
+                    carregarJogos();
+                } else {
+                    mostrarMensagem("⚠ " + await lerErro(resposta), "erro");
+                }
+            } catch {
+                mostrarMensagem("⚠ " + ERRO_CONEXAO, "erro");
+            } finally {
+                botaoCadastrar.disabled = false;
+            }
+        });
+
+        async function alterarZerado(jogo) {
+            try {
+                const resposta = await fetch(API + jogo.id + "/", {
+                    method: "PUT",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ zerado: !jogo.zerado }),
+                });
+
+                if (resposta.ok) {
+                    const texto = jogo.zerado
+                        ? jogo.nome + " voltou para a lista de jogando."
+                        : "🏆 " + jogo.nome + " zerado!";
+                    mostrarAviso(texto, "sucesso");
+                } else {
+                    mostrarAviso(await lerErro(resposta), "erro");
+                }
+            } catch {
+                mostrarAviso(ERRO_CONEXAO, "erro");
+            }
+            carregarJogos();
+        }
+
+        async function excluirJogo(jogo) {
+            if (!confirm('Excluir o jogo "' + jogo.nome + '"?')) {
+                return;
+            }
+
+            try {
+                const resposta = await fetch(API + jogo.id + "/", { method: "DELETE" });
+
+                if (resposta.status === 204) {
+                    mostrarAviso(jogo.nome + " excluído.", "sucesso");
+                } else {
+                    mostrarAviso(await lerErro(resposta), "erro");
+                }
+            } catch {
+                mostrarAviso(ERRO_CONEXAO, "erro");
+            }
+            carregarJogos();
+        }
+
+        carregarJogos();
+    </script>
+</body>
+</html>
