@@ -10,7 +10,18 @@ Na página é possível listar, cadastrar, marcar como zerado (botão **Zerei** 
 ## Como rodar
 Precisa do **Python 3.12 ou mais novo** (o Django 6.1 exige). Confira com `python --version`.
 
+Primeiro clone o repositório e entre na pasta dele (a pasta onde está o `manage.py`,
+**não** a pasta `jogos`):
+
+```
+git clone https://github.com/RuanTirabassi/API_Jogos.git
+cd API_Jogos
+```
+
+Depois, dentro da pasta `API_Jogos`:
+
 1. python -m venv venv
+
 2. venv\Scripts\activate
 3. pip install -r requirements.txt
 4. python manage.py migrate
@@ -18,7 +29,14 @@ Precisa do **Python 3.12 ou mais novo** (o Django 6.1 exige). Confira com `pytho
 
 Depois acesse http://127.0.0.1:8000/ (página) ou http://127.0.0.1:8000/api/jogos/ (API).
 
+O passo 1 não mostra nenhuma mensagem quando dá certo. Depois do passo 2 aparece
+`(venv)` no começo da linha do terminal.
+
 No Linux ou macOS, troque o passo 2 por `source venv/bin/activate`.
+
+Se o PowerShell recusar o passo 2 dizendo que a execução de scripts está desabilitada,
+rode uma vez `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` e tente de novo
+(ou use o Prompt de Comando, o `cmd`).
 
 ## Admin
 Endereço: http://127.0.0.1:8000/admin/
