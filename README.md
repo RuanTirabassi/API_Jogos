@@ -8,42 +8,92 @@ Na página é possível listar, cadastrar, marcar como zerado (botão **Zerei** 
 **Não zerei**) e excluir jogos, sem recarregar a página.
 
 ## Como rodar
-Precisa do **Python 3.12 ou mais novo** (o Django 6.1 exige). Confira com `python --version`.
+Precisa do **Python 3.12 ou mais novo** (o Django 6.1 exige). Para conferir:
 
-Primeiro clone o repositório e entre na pasta dele (a pasta onde está o `manage.py`,
+```powershell
+python --version
+```
+
+**1. Clone o repositório e entre na pasta dele** (a pasta onde está o `manage.py`,
 **não** a pasta `jogos`):
 
-```
+```powershell
 git clone https://github.com/RuanTirabassi/API_Jogos.git
+```
+
+```powershell
 cd API_Jogos
 ```
 
-Depois, dentro da pasta `API_Jogos`:
+**2. Crie o ambiente virtual** (não aparece nenhuma mensagem quando dá certo):
 
-1. python -m venv venv
+```powershell
+python -m venv venv
+```
 
-2. venv\Scripts\activate
-3. pip install -r requirements.txt
-4. python manage.py migrate
-5. python manage.py runserver
+**3. Ative o ambiente virtual** (aparece `(venv)` no começo da linha):
 
-Depois acesse http://127.0.0.1:8000/ (página) ou http://127.0.0.1:8000/api/jogos/ (API).
+```powershell
+venv\Scripts\activate
+```
 
-O passo 1 não mostra nenhuma mensagem quando dá certo. Depois do passo 2 aparece
-`(venv)` no começo da linha do terminal.
+No Linux ou macOS, use este no lugar:
 
-No Linux ou macOS, troque o passo 2 por `source venv/bin/activate`.
+```bash
+source venv/bin/activate
+```
 
-Se o PowerShell recusar o passo 2 dizendo que a execução de scripts está desabilitada,
-rode uma vez `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` e tente de novo
-(ou use o Prompt de Comando, o `cmd`).
+**4. Instale as dependências:**
+
+```powershell
+pip install -r requirements.txt
+```
+
+**5. Prepare o banco de dados:**
+
+```powershell
+python manage.py migrate
+```
+
+**6. Rode o servidor:**
+
+```powershell
+python manage.py runserver
+```
+
+Depois acesse no navegador:
+
+- Página: http://127.0.0.1:8000/
+- API: http://127.0.0.1:8000/api/jogos/
+- Admin: http://127.0.0.1:8000/admin/
+
+Se o PowerShell recusar o passo 3 dizendo que a execução de scripts está desabilitada,
+rode este comando uma vez e tente de novo (ou use o Prompt de Comando, o `cmd`):
+
+```powershell
+Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
+```
+
+Para parar o servidor aperte **Ctrl + C**, e para sair do ambiente virtual:
+
+```powershell
+deactivate
+```
 
 ## Admin
 Endereço: http://127.0.0.1:8000/admin/
 
-Usuário: admin
+Usuário:
 
-Senha: admin123
+```
+admin
+```
+
+Senha:
+
+```
+admin123
+```
 
 ## Dados de teste
 O banco `db.sqlite3` foi enviado junto no repositório, já com o usuário admin e
@@ -103,17 +153,51 @@ const resposta = await fetch("/api/jogos/", {
 console.log(resposta.status, await resposta.json());
 ```
 
-Para alterar e excluir (troque o 4 pelo id que apareceu):
+Listar todos os jogos:
 
 ```js
-await fetch("/api/jogos/4/", {
+const lista = await fetch("/api/jogos/");
+console.log(lista.status, await lista.json());
+```
+
+Buscar um jogo que não existe (deve voltar 404):
+
+```js
+const busca = await fetch("/api/jogos/99/");
+console.log(busca.status, await busca.json());
+```
+
+Cadastrar sem um campo obrigatório (deve voltar 400 com a mensagem de erro):
+
+```js
+const erro = await fetch("/api/jogos/", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ nome: "Sem plataforma", ano: 2020 })
+});
+console.log(erro.status, await erro.json());
+```
+
+Alterar um jogo (troque o 4 pelo id que apareceu no cadastro):
+
+```js
+const alterado = await fetch("/api/jogos/4/", {
     method: "PUT",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ zerado: true })
 });
-
-await fetch("/api/jogos/4/", { method: "DELETE" });
+console.log(alterado.status, await alterado.json());
 ```
+
+Excluir um jogo (troque o 4 pelo id; rodando duas vezes, a segunda volta 404):
+
+```js
+const excluido = await fetch("/api/jogos/4/", { method: "DELETE" });
+console.log(excluido.status);
+```
+
+Se o Chrome pedir para digitar "permitir colar" (ou "allow pasting") antes de colar
+no console, digite o que ele pede e cole de novo.
 
 ## Organização do código
 - `config/`: configurações do projeto (`settings.py` e `urls.py`).
