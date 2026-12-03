@@ -24,6 +24,7 @@ No Linux ou macOS, troque o passo 2 por `source venv/bin/activate`.
 Endereço: http://127.0.0.1:8000/admin/
 
 Usuário: admin
+
 Senha: admin123
 
 ## Dados de teste
